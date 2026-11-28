@@ -125,25 +125,20 @@ export default function Navbar() {
         </nav>
 
         <div className="nav__actions">
-          <div className="lang-switch" role="group" aria-label={isUk ? 'Мова інтерфейсу' : 'Interface language'}>
-            <IconGlobe size={14} className="lang-switch__icon" />
-            <button
-              type="button"
-              className={`lang-switch__btn ${locale === 'en' ? 'is-on' : ''}`}
-              onClick={() => setLocale('en')}
-              aria-pressed={locale === 'en'}
+          <label className="lang-select-wrap">
+            <IconGlobe size={14} className="lang-select__icon" />
+            <span className="sr-only">{isUk ? 'Мова інтерфейсу' : 'Interface language'}</span>
+            <select
+              className="lang-select"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value === 'uk' ? 'uk' : 'en')}
+              aria-label={isUk ? 'Мова інтерфейсу' : 'Interface language'}
             >
-              EN
-            </button>
-            <button
-              type="button"
-              className={`lang-switch__btn ${locale === 'uk' ? 'is-on' : ''}`}
-              onClick={() => setLocale('uk')}
-              aria-pressed={locale === 'uk'}
-            >
-              UK
-            </button>
-          </div>
+              <option value="en">English (EN)</option>
+              <option value="uk">Українська (UK)</option>
+            </select>
+            <IconChevronDown className="lang-select__chev" />
+          </label>
           <Link className="nav__link" href="/login">
             {isUk ? 'Увійти' : 'Log in'}
           </Link>

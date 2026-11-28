@@ -449,39 +449,54 @@
   border-top: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent);
 }
 
-/* ---------------------------------------------------------------- language switcher + icon helpers */
-.lang-switch {
+/* ---------------------------------------------------------------- language dropdown + icon helpers */
+.lang-select-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  height: 34px;
-  padding: 2px 4px;
-  border-radius: 999px;
+  height: 36px;
+  border-radius: var(--r-btn);
   border: 1px solid var(--line-strong);
   background: var(--p-surface);
+  color: var(--p-ink);
   flex: none;
-}
-.lang-switch__icon {
-  margin: 0 4px 0 6px;
-  color: var(--muted);
-  flex: none;
-}
-.lang-switch__btn {
-  height: 28px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
   cursor: pointer;
-  transition: background-color 140ms var(--ease), color 140ms var(--ease);
 }
-.lang-switch__btn.is-on {
-  background: var(--p-ink);
-  color: var(--p-bg);
+.lang-select-wrap:hover {
+  border-color: var(--p-ink);
+}
+.lang-select__icon {
+  position: absolute;
+  left: 10px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.lang-select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  padding: 0 28px 0 30px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--p-ink);
+  font-family: var(--font-text);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+}
+.lang-select:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+.lang-select__chev {
+  position: absolute;
+  right: 9px;
+  width: 12px;
+  height: 12px;
+  color: var(--muted);
+  pointer-events: none;
 }
 .menu-mini__tag {
   display: inline-flex;
@@ -489,18 +504,18 @@
   gap: 4px;
 }
 @media (max-width: 1023px) {
-  .nav:not(.is-open) .nav__actions > .lang-switch {
+  .nav:not(.is-open) .nav__actions > .lang-select-wrap {
     display: inline-flex;
   }
-  .nav.is-open .nav__actions .lang-switch {
+  .nav.is-open .nav__actions .lang-select-wrap {
     justify-self: center;
   }
 }
 @media (max-width: 639px) {
-  .lang-switch__icon {
+  .lang-select__icon {
     display: none;
   }
-  .lang-switch__btn {
-    padding: 0 6px;
+  .lang-select {
+    padding: 0 24px 0 10px;
   }
 }
