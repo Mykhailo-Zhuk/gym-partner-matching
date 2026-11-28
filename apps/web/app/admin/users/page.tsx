@@ -11,9 +11,20 @@ export default function AdminUsers() {
 
   if (typeof window !== 'undefined' && !localStorage.getItem('gymbros_admin')) {
     return (
-      <main className="container" style={{ maxWidth: 720 }}>
-        <h1 className="page-title">Доступ лише для адміністраторів</h1>
-        <Link href="/admin" className="btn ghost">Увійти як адміністратор</Link>
+      <main id="top" className="app-shell">
+        <div className="wrap app-wrap app-wrap--narrow">
+          <div className="app-header">
+            <div className="app-header__copy">
+              <h1>Доступ лише для адміністраторів</h1>
+              <p>Увійдіть під обліковим записом модератора для перегляду списку.</p>
+            </div>
+          </div>
+          <div className="btn-row">
+            <Link href="/admin" className="btn btn--primary">
+              Увійти як адміністратор
+            </Link>
+          </div>
+        </div>
       </main>
     );
   }
@@ -24,41 +35,55 @@ export default function AdminUsers() {
   });
 
   return (
-    <main className="container" style={{ maxWidth: 900 }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap' }}>
-        <h1 className="page-title">Користувачі</h1>
-        <span className="chip">Адмін-панель · демо</span>
-      </div>
-      <p className="page-sub">Модерація: пошук, перегляд, блокування.</p>
+    <main id="top" className="app-shell">
+      <div className="wrap app-wrap">
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>Користувачі</h1>
+            <p>Модерація акаунтів: пошук, перегляд статусу та керування блокуваннями.</p>
+          </div>
+          <span className="app-tag mono">{rows.length} акаунтів</span>
+        </div>
 
-      <input
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Пошук за імʼям або email…"
-        style={{ width: '100%', border: '1px solid var(--ring)', borderRadius: 12, padding: '10px 12px', marginBottom: 16 }}
-      />
+        <div className="field">
+          <label htmlFor="admin-search">Пошук за імʼям або email</label>
+          <input
+            id="admin-search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Введіть імʼя або email…"
+          />
+        </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {rows.map((u) => (
-          <button
-            key={u.id}
-            onClick={() => router.push(`/admin/users/${u.id}`)}
-            className="card"
-            style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
-          >
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-              <div style={{ flex: '1 1 200px' }}>
-                <div style={{ fontWeight: 800 }}>{u.name}</div>
-                <div className="prev">{u.email}</div>
+        <div className="app-list">
+          {rows.map((u) => (
+            <button
+              key={u.id}
+              type="button"
+              onClick={() => router.push(`/admin/users/${u.id}`)}
+              className="app-list-item app-list-item--row app-list-item--link"
+              style={{ textAlign: 'left', cursor: 'pointer', width: '100%' }}
+            >
+              <div style={{ flex: '1 1 220px' }}>
+                <div className="app-partner__name">{u.name}</div>
+                <div className="app-partner__sub mono">{u.email}</div>
               </div>
-              <span className="chip" style={{ background: u.status === 'BLOCKED' ? '#fecaca' : '#dcfce7' }}>
-                {u.status === 'BLOCKED' ? '● У блоці' : 'Активний'}
+              <span
+                className={`app-tag ${
+                  u.status === 'BLOCKED' ? 'app-tag--danger' : 'app-tag--accent'
+                }`}
+              >
+                {u.status === 'BLOCKED' ? 'Заблокований' : 'Активний'}
               </span>
-              <span className="chip">{LEVEL_LABEL[u.level]} · {GOAL_LABEL[u.goal]}</span>
-              <span className="chip">{u.reports > 0 ? `⚠ ${u.reports} репортів` : 'без репортів'}</span>
-            </div>
-          </button>
-        ))}
+              <span className="app-tag">
+                {LEVEL_LABEL[u.level]} · {GOAL_LABEL[u.goal]}
+              </span>
+              <span className={`app-tag ${u.reports > 0 ? 'app-tag--danger' : ''}`}>
+                {u.reports > 0 ? `${u.reports} скарг` : 'Без скарг'}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </main>
   );

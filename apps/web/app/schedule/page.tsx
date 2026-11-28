@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { SCHEDULE, WORKOUT_TYPES } from '@/lib/mock';
+import { SCHEDULE } from '@/lib/mock';
 
 const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
 
@@ -18,41 +18,65 @@ export default function Schedule() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 720 }}>
-      <h1 className="page-title">Розклад</h1>
-      <p className="page-sub">Спільні тренування з партнером.</p>
-
-      <div className="card" style={{ marginBottom: 18 }}>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-          <div className="field" style={{ flex: '1 1 160px', marginBottom: 0 }}>
-            <label>День</label>
-            <select value={day} onChange={(e) => setDay(e.target.value)}>
-              {DAYS.map((d) => <option key={d}>{d}</option>)}
-            </select>
+    <main id="top" className="app-shell">
+      <div className="wrap app-wrap app-wrap--narrow">
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>Розклад тренувань</h1>
+            <p>Заплановані спільні сесії з активними партнерами на тиждень.</p>
           </div>
-          <div className="field" style={{ flex: '1 1 120px', marginBottom: 0 }}>
-            <label>Час</label>
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-          </div>
-          <button className="btn" onClick={add}>Додати тренування</button>
+          <span className="app-tag mono">{slots.length} сесій</span>
         </div>
-      </div>
 
-      {slots.length === 0 ? (
-        <p className="card">Розклад порожній.</p>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {slots.map((s) => (
-            <div key={s.id} className="card chat-row">
-              <div style={{ fontWeight: 800, minWidth: 130 }}>{s.day}</div>
-              <div className="chip">{s.time}</div>
-              <div style={{ flex: 1, color: 'var(--muted)' }}>{s.partnerName}</div>
+        <div className="app-panel">
+          <div className="app-filters" style={{ gridTemplateColumns: '1fr 1fr auto' }}>
+            <div className="field">
+              <label htmlFor="sched-day">День</label>
+              <select id="sched-day" value={day} onChange={(e) => setDay(e.target.value)}>
+                {DAYS.map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
             </div>
-          ))}
+            <div className="field">
+              <label htmlFor="sched-time">Час</label>
+              <input
+                id="sched-time"
+                type="time"
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+              />
+            </div>
+            <button type="button" className="btn btn--primary" onClick={add}>
+              Додати тренування
+            </button>
+          </div>
         </div>
-      )}
 
-      {toast && <div className="toast">{toast}</div>}
+        {slots.length === 0 ? (
+          <div className="app-panel app-panel--white">
+            <p>Розклад порожній. Додайте перше спільне тренування вище.</p>
+          </div>
+        ) : (
+          <div className="app-list">
+            {slots.map((s) => (
+              <div key={s.id} className="app-list-item app-list-item--row">
+                <div style={{ fontWeight: 500, minWidth: 130 }}>{s.day}</div>
+                <span className="app-tag app-tag--accent mono">{s.time}</span>
+                <div style={{ flex: 1, color: 'var(--muted)' }}>{s.partnerName}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {toast ? (
+          <div className="app-toast" role="status">
+            {toast}
+          </div>
+        ) : null}
+      </div>
     </main>
   );
 }

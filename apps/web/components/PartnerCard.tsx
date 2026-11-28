@@ -14,6 +14,14 @@ export interface PartnerView {
   ratingCount: number;
 }
 
+function getInitials(label: string): string {
+  const parts = label.trim().split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return label.slice(0, 2).toUpperCase();
+}
+
 export default function PartnerCard({
   p,
   action,
@@ -21,20 +29,43 @@ export default function PartnerCard({
   p: PartnerView;
   action?: React.ReactNode;
 }) {
-  const firstName = p.firstName ?? p.name?.split(' ')[0] ?? 'Користувач';
+  const displayName = p.firstName ?? p.name?.split(' ')[0] ?? 'Користувач';
+  const fullName = p.name ?? displayName;
+
   return (
-    <div className="card partner-card">
-      <div className="partner-avatar">{p.avatar}</div>
-      <div className="partner-name">{firstName}</div>
-      <div className="partner-meta">
-        <div>{LEVEL_LABEL[p.level]} · {GOAL_LABEL[p.goal]}</div>
-        <div>🗓 {p.schedule || '—'}</div>
-        {p.gymName ? <div>🏟 {p.gymName}</div> : null}
-        <div className="rating">
-          ★ {p.ratingAverage ?? '—'} <span style={{ color: 'var(--muted)', fontWeight: 600 }}>({p.ratingCount})</span>
+    <article className="app-partner">
+      <div className="app-partner__top">
+        <span className="app-monogram" aria-hidden="true">
+          {getInitials(fullName)}
+        </span>
+        <div>
+          <div className="app-partner__name">{displayName}</div>
+          <div className="app-partner__sub">
+            {LEVEL_LABEL[p.level]} · {GOAL_LABEL[p.goal]}
+          </div>
         </div>
       </div>
-      {action}
-    </div>
+
+      <div className="app-partner__meta">
+        <div className="app-partner__row">
+          <span>Графік</span>
+          <span>{p.schedule || 'Не вказано'}</span>
+        </div>
+        {p.gymName ? (
+          <div className="app-partner__row">
+            <span>Зал</span>
+            <span>{p.gymName}</span>
+          </div>
+        ) : null}
+        <div className="app-partner__row">
+          <span>Рейтинг</span>
+          <span className="app-partner__rating">
+            {p.ratingAverage ?? '—'} ({p.ratingCount})
+          </span>
+        </div>
+      </div>
+
+      {action ? <div className="app-partner__action">{action}</div> : null}
+    </article>
   );
 }

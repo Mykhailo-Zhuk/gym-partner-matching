@@ -14,3 +14,5 @@ dist/
 # local tooling
 .claude/
 .gstack/
+.taste-skill/
+shots/

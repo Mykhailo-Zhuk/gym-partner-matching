@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { GYMS, GOAL_LABEL, LEVEL_LABEL, previewCards, type Goal, type Level } from '../../lib/mock';
+import {
+  GYMS,
+  GOAL_LABEL,
+  LEVEL_LABEL,
+  previewCards,
+  type Goal,
+  type Level,
+} from '../../lib/mock';
 import PartnerCard from '../../components/PartnerCard';
 
 const GOALS: Goal[] = ['MASS', 'CUT', 'STRENGTH', 'ENDURANCE', 'GENERAL'];
@@ -23,7 +30,6 @@ export default function Onboarding() {
   const canNext =
     step === 0 ? !!goal : step === 1 ? !!level : step === 2 ? !!schedule : !!gymId;
 
-  // Each step offers { value, label } options.
   const options: Array<{ value: string; label: string }> =
     step === 0
       ? GOALS.map((g) => ({ value: g, label: GOAL_LABEL[g] }))
@@ -43,70 +49,117 @@ export default function Onboarding() {
   }
 
   const cards = done
-    ? previewCards({ goal: goal ?? undefined, level: level ?? undefined, gymId: gymId || undefined })
+    ? previewCards({
+        goal: goal ?? undefined,
+        level: level ?? undefined,
+        gymId: gymId || undefined,
+      })
     : [];
 
   return (
-    <main className="container">
-      <h1 className="page-title">Створимо ваш профіль</h1>
-      <p className="page-sub">За 4 кроки знайдемо партнерів, які вам підходять.</p>
-
-      {!done ? (
-        <div className="card" style={{ maxWidth: 560, margin: '0 auto' }}>
-          <div className="step-dots">
-            {[0, 1, 2, 3].map((s) => <span key={s} className={s <= step ? 'on' : ''} />)}
+    <main id="top" className="app-shell">
+      <div className={`wrap app-wrap ${!done ? 'app-wrap--narrow' : ''}`}>
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>{done ? 'Підібрані партнери' : 'Анкета профілю'}</h1>
+            <p>
+              {done
+                ? 'Попередній перегляд сумісних кандидатів за обраними параметрами.'
+                : 'За 4 кроки налаштуйте ціль, рівень, розклад і клуб для точного підбору пари.'}
+            </p>
           </div>
-          <h2 style={{ margin: '0 0 18px' }}>{TITLES[step]}</h2>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-            {options.map((o) => (
-              <button
-                key={o.value}
-                className="chip"
-                onClick={() => pick(o.value)}
-                style={{
-                  cursor: 'pointer',
-                  border: selected === o.value ? '2px solid var(--brand)' : '1px solid var(--ring)',
-                  background: selected === o.value ? '#dcfce7' : '#eef2f7',
-                }}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 22 }}>
-            <button className="btn ghost" onClick={() => setStep((step - 1) as Step)} disabled={step === 0}>
-              Назад
-            </button>
-            {step < 3 ? (
-              <button className="btn" disabled={!canNext} onClick={() => setStep((step + 1) as Step)}>
-                Далі
-              </button>
-            ) : (
-              <button className="btn" disabled={!canNext} onClick={() => setDone(true)}>
-                Показати партнерів 🔎
-              </button>
-            )}
-          </div>
+          {!done ? (
+            <span className="app-tag mono">Крок {step + 1} з 4</span>
+          ) : null}
         </div>
-      ) : (
-        <>
-          <h2 className="page-title">Ось хто вам підходить</h2>
-          <p className="page-sub">Анонімне превʼю — оберіть і запросіть у пару (демо на статичних даних).</p>
-          {cards.length === 0 ? (
-            <p>За цими фільтрами нікого не знайдено. Змініть параметри.</p>
-          ) : (
-            <div className="grid">
-              {cards.map((c, i) => (
-                <PartnerCard key={i} p={c} />
+
+        {!done ? (
+          <div className="app-panel app-panel--white">
+            <div className="app-steps-bar" aria-hidden="true">
+              {[0, 1, 2, 3].map((s) => (
+                <span key={s} className={s <= step ? 'is-on' : ''} />
               ))}
             </div>
-          )}
-          <div style={{ marginTop: 26, display: 'flex', gap: 12 }}>
-            <Link href="/matches" className="btn">Переглянути всіх партнерів</Link>
-            <button className="btn ghost" onClick={() => setDone(false)}>Змінити параметри</button>
+
+            <h2>{TITLES[step]}</h2>
+
+            <div className="app-choice-row" role="group" aria-label={TITLES[step]}>
+              {options.map((o) => (
+                <button
+                  key={o.value}
+                  type="button"
+                  className={`app-choice ${selected === o.value ? 'is-selected' : ''}`}
+                  aria-pressed={selected === o.value}
+                  onClick={() => pick(o.value)}
+                >
+                  {o.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                gap: 'var(--s-3)',
+                paddingTop: 'var(--s-4)',
+                borderTop: '1px solid var(--line)',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setStep((step - 1) as Step)}
+                disabled={step === 0}
+              >
+                Назад
+              </button>
+              {step < 3 ? (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!canNext}
+                  onClick={() => setStep((step + 1) as Step)}
+                >
+                  Далі
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!canNext}
+                  onClick={() => setDone(true)}
+                >
+                  Показати партнерів
+                </button>
+              )}
+            </div>
           </div>
-        </>
-      )}
+        ) : (
+          <>
+            {cards.length === 0 ? (
+              <div className="app-panel app-panel--white">
+                <p>За обраними параметрами збігів не знайдено. Змініть фільтри або перегляньте весь каталог.</p>
+              </div>
+            ) : (
+              <div className="app-cards">
+                {cards.map((c, i) => (
+                  <PartnerCard key={`${c.firstName}-${i}`} p={c} />
+                ))}
+              </div>
+            )}
+
+            <div className="btn-row">
+              <Link href="/matches" className="btn btn--primary">
+                Переглянути всіх партнерів
+              </Link>
+              <button type="button" className="btn btn--secondary" onClick={() => setDone(false)}>
+                Змінити параметри
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </main>
   );
 }

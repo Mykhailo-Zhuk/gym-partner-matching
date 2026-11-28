@@ -13,18 +13,40 @@ export default function AdminUserDetail() {
 
   if (!found) {
     return (
-      <main className="container" style={{ maxWidth: 720 }}>
-        <h1 className="page-title">Користувача не знайдено</h1>
-        <Link href="/admin/users" className="btn ghost">До списку</Link>
+      <main id="top" className="app-shell">
+        <div className="wrap app-wrap app-wrap--narrow">
+          <div className="app-header">
+            <div className="app-header__copy">
+              <h1>Користувача не знайдено</h1>
+              <p>Акаунт із таким ідентифікатором відсутній у списку.</p>
+            </div>
+          </div>
+          <div className="btn-row">
+            <Link href="/admin/users" className="btn btn--secondary">
+              До списку користувачів
+            </Link>
+          </div>
+        </div>
       </main>
     );
   }
 
   if (typeof window !== 'undefined' && !localStorage.getItem('gymbros_admin')) {
     return (
-      <main className="container">
-        <h1 className="page-title">Доступ лише для адміністраторів</h1>
-        <Link href="/admin" className="btn ghost">Увійти</Link>
+      <main id="top" className="app-shell">
+        <div className="wrap app-wrap app-wrap--narrow">
+          <div className="app-header">
+            <div className="app-header__copy">
+              <h1>Доступ лише для адміністраторів</h1>
+              <p>Авторизуйтеся для керування статусом користувача.</p>
+            </div>
+          </div>
+          <div className="btn-row">
+            <Link href="/admin" className="btn btn--primary">
+              Увійти
+            </Link>
+          </div>
+        </div>
       </main>
     );
   }
@@ -37,43 +59,64 @@ export default function AdminUserDetail() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 640 }}>
-      <Link href="/admin/users" className="btn ghost" style={{ marginBottom: 14 }}>← Усі користувачі</Link>
-
-      <div className="card">
-        <div style={{ fontWeight: 800, fontSize: 20 }}>{found.name}</div>
-        <div className="partner-meta">{found.email}</div>
-        <div style={{ display: 'flex', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-          <span className="chip">{LEVEL_LABEL[found.level]}</span>
-          <span className="chip">{GOAL_LABEL[found.goal]}</span>
-          <span className="chip">{found.gymName}</span>
-          <span className="chip" style={{ background: found.reports > 0 ? '#fecaca' : '#eef2f7' }}>
-            {found.reports > 0 ? `⚠ ${found.reports} репортів` : 'Репортів немає'}
-          </span>
-          <span className="chip" style={{ background: blocked ? '#fecaca' : '#dcfce7' }}>
-            {blocked ? 'Блокований' : 'Активний'}
-          </span>
+    <main id="top" className="app-shell">
+      <div className="wrap app-wrap app-wrap--narrow">
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>{found.name}</h1>
+            <p className="mono">{found.email}</p>
+          </div>
+          <Link href="/admin/users" className="btn btn--secondary">
+            Усі користувачі
+          </Link>
         </div>
 
-        {blocked ? (
-          <p style={{ color: '#dc2626' }}>Акаунт заблоковано.</p>
-        ) : (
-          <div style={{ marginTop: 18 }}>
-            <div className="field">
-              <label>Причина блокування</label>
-              <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Порушення правил спільноти…" />
-            </div>
-            <button className="btn" style={{ background: '#dc2626' }} disabled={!reason.trim()} onClick={toggle}>
-              Заблокувати
-            </button>
+        <div className="app-panel app-panel--white">
+          <div className="app-choice-row">
+            <span className="app-tag">{LEVEL_LABEL[found.level]}</span>
+            <span className="app-tag">{GOAL_LABEL[found.goal]}</span>
+            <span className="app-tag">{found.gymName}</span>
+            <span className={`app-tag ${found.reports > 0 ? 'app-tag--danger' : ''}`}>
+              {found.reports > 0 ? `${found.reports} скарг` : 'Скарг немає'}
+            </span>
+            <span className={`app-tag ${blocked ? 'app-tag--danger' : 'app-tag--accent'}`}>
+              {blocked ? 'Заблокований' : 'Активний'}
+            </span>
           </div>
-        )}
 
-        {blocked && (
-          <div style={{ marginTop: 18 }}>
-            <button className="btn ghost" onClick={toggle}>Розблокувати</button>
-          </div>
-        )}
+          {blocked ? (
+            <div className="stack-4">
+              <p className="app-error">Акаунт заблоковано модератором.</p>
+              <div className="btn-row">
+                <button type="button" className="btn btn--secondary" onClick={toggle}>
+                  Розблокувати
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="stack-4">
+              <div className="field">
+                <label htmlFor="block-reason">Причина блокування</label>
+                <input
+                  id="block-reason"
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder="Порушення правил спільноти…"
+                />
+              </div>
+              <div className="btn-row">
+                <button
+                  type="button"
+                  className="btn btn--primary app-btn-danger"
+                  disabled={!reason.trim()}
+                  onClick={toggle}
+                >
+                  Заблокувати акаунт
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   );

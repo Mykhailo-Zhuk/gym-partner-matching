@@ -1,35 +1,70 @@
 import Link from 'next/link';
 import { CONVERSATIONS, MY_PAIRS } from '@/lib/mock';
 
-export default function Pairs() {
-  const chatIdFor = (partnerId: string) => CONVERSATIONS.find((c) => c.partnerId === partnerId)?.id;
-  return (
-    <main className="container" style={{ maxWidth: 760 }}>
-      <h1 className="page-title">Мої пари</h1>
-      <p className="page-sub">Партнери, з якими ви вже повʼязані (активні матчі).</p>
+function initialsOf(name: string): string {
+  return name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0] ?? '')
+    .join('')
+    .toUpperCase();
+}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {MY_PAIRS.map((m) => (
-          <div key={m.id} className="card">
-            <div className="chat-row">
-              <div className="avatar">{m.partnerAvatar}</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 800 }}>{m.partnerName}</div>
-                <div className="prev">{m.scheduledAt ? `⏰ ${m.scheduledAt}` : 'Розклад не вказано'} · {m.lastMessage}</div>
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
-              {chatIdFor(m.partnerId) ? (
-                <Link href={`/chat/${chatIdFor(m.partnerId)}`} className="btn">Чат</Link>
-              ) : (
-                <span className="btn ghost" style={{ opacity: 0.6, cursor: 'default' }}>Чат</span>
-              )}
-              <Link href="/schedule" className="btn ghost">Розклад</Link>
-              <Link href="/dashboard" className="btn ghost">Дашборд</Link>
-              <Link href="/rating" className="btn ghost">Оцінити</Link>
-            </div>
+export default function Pairs() {
+  const chatIdFor = (partnerId: string) =>
+    CONVERSATIONS.find((c) => c.partnerId === partnerId)?.id;
+
+  return (
+    <main id="top" className="app-shell">
+      <div className="wrap app-wrap app-wrap--narrow">
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>Мої пари</h1>
+            <p>Активні напарники, найближчі спільні тренування та швидкий перехід у чат.</p>
           </div>
-        ))}
+          <Link href="/matches" className="btn btn--secondary">
+            Знайти ще партнера
+          </Link>
+        </div>
+
+        <div className="app-list">
+          {MY_PAIRS.map((m) => {
+            const chatId = chatIdFor(m.partnerId);
+            return (
+              <article key={m.id} className="app-list-item">
+                <div className="app-list-item--row">
+                  <span className="app-monogram app-monogram--accent" aria-hidden="true">
+                    {initialsOf(m.partnerName)}
+                  </span>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="app-partner__name">{m.partnerName}</div>
+                    <div className="app-partner__sub">{m.lastMessage}</div>
+                  </div>
+                  <span className="app-tag app-tag--accent">
+                    {m.scheduledAt ?? 'Розклад не вказано'}
+                  </span>
+                </div>
+
+                <div className="btn-row">
+                  {chatId ? (
+                    <Link href={`/chat/${chatId}`} className="btn btn--primary">
+                      Відкрити чат
+                    </Link>
+                  ) : null}
+                  <Link href="/schedule" className="btn btn--secondary">
+                    Розклад
+                  </Link>
+                  <Link href="/dashboard" className="btn btn--secondary">
+                    Дашборд
+                  </Link>
+                  <Link href="/rating" className="btn btn--secondary">
+                    Оцінити
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </main>
   );

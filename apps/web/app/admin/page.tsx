@@ -13,7 +13,7 @@ export default function AdminLogin() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (email !== ADMIN_LOGIN.email || password !== ADMIN_LOGIN.password) {
-      setError(`Невірні дані адміністратора. (Демо: ${ADMIN_LOGIN.email} / ${ADMIN_LOGIN.password})`);
+      setError(`Невірні дані адміністратора (${ADMIN_LOGIN.email} / ${ADMIN_LOGIN.password}).`);
       return;
     }
     localStorage.setItem('gymbros_admin', '1');
@@ -21,22 +21,56 @@ export default function AdminLogin() {
   }
 
   return (
-    <main className="container" style={{ maxWidth: 400 }}>
-      <h1 className="page-title">Адмін-панель</h1>
-      <p className="page-sub">Модерація користувачів (демо).</p>
-      <div className="card">
-        <form onSubmit={submit}>
-          <div className="field">
-            <label>Email</label>
-            <input value={email} onChange={(e) => setEmail(e.target.value)} placeholder={ADMIN_LOGIN.email} />
+    <main id="top" className="app-shell">
+      <div className="wrap app-wrap app-wrap--compact">
+        <div className="app-header">
+          <div className="app-header__copy">
+            <h1>Адмін-панель</h1>
+            <p>Вхід для модерації акаунтів і перевірки скарг.</p>
           </div>
-          <div className="field">
-            <label>Пароль</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
-          </div>
-          {error && <p style={{ color: '#dc2626', margin: '0 0 12px', fontSize: 14 }}>{error}</p>}
-          <button className="btn" style={{ width: '100%' }}>Увійти</button>
-        </form>
+        </div>
+
+        <div className="app-panel app-panel--white">
+          <form onSubmit={submit} className="stack-4">
+            <div className="field">
+              <label htmlFor="admin-email">Email</label>
+              <input
+                id="admin-email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setError(null);
+                }}
+                placeholder={ADMIN_LOGIN.email}
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="admin-password">Пароль</label>
+              <input
+                id="admin-password"
+                type="password"
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setError(null);
+                }}
+                placeholder="Введіть пароль"
+              />
+            </div>
+
+            {error ? (
+              <p className="app-error" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            <button className="btn btn--primary" type="submit" style={{ width: '100%' }}>
+              Увійти
+            </button>
+          </form>
+        </div>
       </div>
     </main>
   );
