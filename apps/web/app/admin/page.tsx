@@ -2,9 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useI18n } from '@/lib/i18n';
 import { ADMIN_LOGIN } from '@/lib/mock';
+import { IconShield } from '@/components/Icons';
 
 export default function AdminLogin() {
+  const { locale } = useI18n();
+  const isUk = locale === 'uk';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -13,7 +18,11 @@ export default function AdminLogin() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (email !== ADMIN_LOGIN.email || password !== ADMIN_LOGIN.password) {
-      setError(`Невірні дані адміністратора (${ADMIN_LOGIN.email} / ${ADMIN_LOGIN.password}).`);
+      setError(
+        isUk
+          ? `Невірні дані адміністратора (${ADMIN_LOGIN.email} / ${ADMIN_LOGIN.password}).`
+          : `Invalid admin credentials (${ADMIN_LOGIN.email} / ${ADMIN_LOGIN.password}).`,
+      );
       return;
     }
     localStorage.setItem('gymbros_admin', '1');
@@ -25,8 +34,12 @@ export default function AdminLogin() {
       <div className="wrap app-wrap app-wrap--compact">
         <div className="app-header">
           <div className="app-header__copy">
-            <h1>Адмін-панель</h1>
-            <p>Вхід для модерації акаунтів і перевірки скарг.</p>
+            <h1>{isUk ? 'Адмін-панель' : 'Admin panel'}</h1>
+            <p>
+              {isUk
+                ? 'Вхід для модерації акаунтів і перевірки скарг.'
+                : 'Sign in to moderate accounts and review reports.'}
+            </p>
           </div>
         </div>
 
@@ -47,7 +60,7 @@ export default function AdminLogin() {
             </div>
 
             <div className="field">
-              <label htmlFor="admin-password">Пароль</label>
+              <label htmlFor="admin-password">{isUk ? 'Пароль' : 'Password'}</label>
               <input
                 id="admin-password"
                 type="password"
@@ -56,7 +69,7 @@ export default function AdminLogin() {
                   setPassword(e.target.value);
                   setError(null);
                 }}
-                placeholder="Введіть пароль"
+                placeholder={isUk ? 'Введіть пароль' : 'Enter password'}
               />
             </div>
 
@@ -67,7 +80,8 @@ export default function AdminLogin() {
             ) : null}
 
             <button className="btn btn--primary" type="submit" style={{ width: '100%' }}>
-              Увійти
+              <IconShield size={16} />
+              {isUk ? 'Увійти' : 'Sign in'}
             </button>
           </form>
         </div>

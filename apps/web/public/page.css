@@ -448,3 +448,59 @@
   padding-top: 6px;
   border-top: 1px solid color-mix(in oklab, var(--p-ink) 10%, transparent);
 }
+
+/* ---------------------------------------------------------------- language switcher + icon helpers */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 2px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--p-surface);
+  flex: none;
+}
+.lang-switch__icon {
+  margin: 0 4px 0 6px;
+  color: var(--muted);
+  flex: none;
+}
+.lang-switch__btn {
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease);
+}
+.lang-switch__btn.is-on {
+  background: var(--p-ink);
+  color: var(--p-bg);
+}
+.menu-mini__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+@media (max-width: 1023px) {
+  .nav:not(.is-open) .nav__actions > .lang-switch {
+    display: inline-flex;
+  }
+  .nav.is-open .nav__actions .lang-switch {
+    justify-self: center;
+  }
+}
+@media (max-width: 639px) {
+  .lang-switch__icon {
+    display: none;
+  }
+  .lang-switch__btn {
+    padding: 0 6px;
+  }
+}

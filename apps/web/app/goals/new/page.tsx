@@ -2,15 +2,22 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useI18n } from '@/lib/i18n';
 import { GOAL_METRICS } from '@/lib/mock';
+import { IconBarChart, IconCheck, IconTarget } from '@/components/Icons';
 
-const DUE = ['2 тижні', '1 місяць', '2 місяці'];
+const DUE_UK = ['2 тижні', '1 місяць', '2 місяці'];
+const DUE_EN = ['2 weeks', '1 month', '2 months'];
 
 export default function GoalForm() {
-  const [title, setTitle] = useState('Спільна мета');
+  const { locale } = useI18n();
+  const isUk = locale === 'uk';
+  const dueList = isUk ? DUE_UK : DUE_EN;
+
+  const [title, setTitle] = useState(isUk ? 'Спільна мета' : 'Shared goal');
   const [metric, setMetric] = useState(GOAL_METRICS[1]);
   const [target, setTarget] = useState(10000);
-  const [due, setDue] = useState('1 місяць');
+  const [dueIdx, setDueIdx] = useState(1);
   const [saved, setSaved] = useState(false);
 
   function save() {
@@ -23,17 +30,22 @@ export default function GoalForm() {
       <div className="wrap app-wrap app-wrap--compact">
         <div className="app-header">
           <div className="app-header__copy">
-            <h1>Спільна мета</h1>
-            <p>Задайте цільовий показник для пари та строк досягнення.</p>
+            <h1>{isUk ? 'Спільна мета' : 'Shared goal'}</h1>
+            <p>
+              {isUk
+                ? 'Задайте цільовий показник для пари та строк досягнення.'
+                : 'Set a target metric and deadline for your training pair.'}
+            </p>
           </div>
           <Link href="/dashboard" className="btn btn--secondary">
-            До дашборду
+            <IconBarChart size={16} />
+            {isUk ? 'До дашборду' : 'Dashboard'}
           </Link>
         </div>
 
         <div className="app-panel app-panel--white">
           <div className="field">
-            <label htmlFor="goal-title">Назва</label>
+            <label htmlFor="goal-title">{isUk ? 'Назва' : 'Title'}</label>
             <input
               id="goal-title"
               value={title}
@@ -42,7 +54,7 @@ export default function GoalForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="goal-metric">Метрика</label>
+            <label htmlFor="goal-metric">{isUk ? 'Метрика' : 'Metric'}</label>
             <select
               id="goal-metric"
               value={metric}
@@ -50,7 +62,13 @@ export default function GoalForm() {
             >
               {GOAL_METRICS.map((m) => (
                 <option key={m} value={m}>
-                  {m === 'TOTAL_KG' ? 'Загальний тоннаж, кг' : 'Кількість тренувань'}
+                  {m === 'TOTAL_KG'
+                    ? isUk
+                      ? 'Загальний тоннаж, кг'
+                      : 'Total tonnage, kg'
+                    : isUk
+                    ? 'Кількість тренувань'
+                    : 'Workout count'}
                 </option>
               ))}
             </select>
@@ -58,7 +76,7 @@ export default function GoalForm() {
 
           <div className="app-form-grid">
             <div className="field">
-              <label htmlFor="goal-target">Цільове значення</label>
+              <label htmlFor="goal-target">{isUk ? 'Цільове значення' : 'Target value'}</label>
               <input
                 id="goal-target"
                 type="number"
@@ -68,10 +86,14 @@ export default function GoalForm() {
             </div>
 
             <div className="field">
-              <label htmlFor="goal-due">Строк</label>
-              <select id="goal-due" value={due} onChange={(e) => setDue(e.target.value)}>
-                {DUE.map((d) => (
-                  <option key={d} value={d}>
+              <label htmlFor="goal-due">{isUk ? 'Строк' : 'Timeframe'}</label>
+              <select
+                id="goal-due"
+                value={dueIdx}
+                onChange={(e) => setDueIdx(Number(e.target.value))}
+              >
+                {dueList.map((d, i) => (
+                  <option key={d} value={i}>
                     {d}
                   </option>
                 ))}
@@ -85,7 +107,14 @@ export default function GoalForm() {
             style={{ width: '100%' }}
             onClick={save}
           >
-            {saved ? 'Ціль створено' : 'Створити ціль'}
+            {saved ? <IconCheck size={16} /> : <IconTarget size={16} />}
+            {saved
+              ? isUk
+                ? 'Ціль створено'
+                : 'Goal created'
+              : isUk
+              ? 'Створити ціль'
+              : 'Create goal'}
           </button>
         </div>
       </div>

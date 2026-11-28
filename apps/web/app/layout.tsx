@@ -1,17 +1,18 @@
 import type { Metadata, Viewport } from 'next';
 import Navbar from '../components/Navbar';
 import KitRuntime from '../components/KitRuntime';
+import { I18nProvider } from '../lib/i18n';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'GymBrosUK: пошук партнера для тренувань у спортзалі',
+  title: 'GymBrosUK: find a gym training partner',
   description:
-    'Підбір напарника у спортзал за ціллю, рівнем підготовки, розкладом і клубом SportLife у Києві.',
+    'Match with a gym partner by training goal, experience level, schedule, and SportLife club in Kyiv.',
   openGraph: {
     type: 'website',
-    title: 'GymBrosUK: пошук партнера для тренувань у спортзалі',
+    title: 'GymBrosUK: find a gym training partner',
     description:
-      'Підбір напарника у спортзал за ціллю, рівнем підготовки, розкладом і клубом SportLife у Києві.',
+      'Match with a gym partner by training goal, experience level, schedule, and SportLife club in Kyiv.',
     images: [{ url: '/share.jpg' }],
   },
   twitter: {
@@ -51,7 +52,7 @@ const THREE_STONES_CSS = `
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang="uk"
+      lang="en"
       data-type="software"
       data-radius="round"
       data-buttons="pill"
@@ -99,9 +100,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script src="/assets/backgrounds/backgrounds.js" />
       </head>
       <body>
-        <Navbar />
-        {children}
-        <KitRuntime />
+        <I18nProvider>
+          <Navbar />
+          {children}
+          <KitRuntime />
+        </I18nProvider>
       </body>
     </html>
   );

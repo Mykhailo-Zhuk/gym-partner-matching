@@ -1,17 +1,29 @@
 'use client';
 
 import { useState } from 'react';
+import { useI18n } from '@/lib/i18n';
 import { MY_PAIRS } from '@/lib/mock';
-
-const LABELS = ['Пунктуальність', 'Комунікація', 'Страхування'];
+import { IconCheck, IconStar } from '@/components/Icons';
 
 export default function RatingForm() {
+  const { locale } = useI18n();
+  const isUk = locale === 'uk';
+
+  const labels = isUk
+    ? ['Пунктуальність', 'Комунікація', 'Страхування']
+    : ['Punctuality', 'Communication', 'Spotting'];
+
   const [pair, setPair] = useState(MY_PAIRS[0]?.id ?? '');
   const [scores, setScores] = useState<number[]>([5, 5, 5]);
   const [comment, setComment] = useState('');
   const [saved, setSaved] = useState(false);
 
   const partner = MY_PAIRS.find((m) => m.id === pair);
+  const partnerFirst = partner
+    ? (isUk ? partner.partnerName : partner.partnerNameEn).split(' ')[0]
+    : isUk
+    ? 'партнером'
+    : 'your partner';
 
   function submit() {
     setSaved(true);
@@ -23,25 +35,29 @@ export default function RatingForm() {
       <div className="wrap app-wrap app-wrap--compact">
         <div className="app-header">
           <div className="app-header__copy">
-            <h1>Оцінити партнера</h1>
-            <p>Залиште оцінку після спільного тренування за трьома критеріями.</p>
+            <h1>{isUk ? 'Оцінити партнера' : 'Rate partner'}</h1>
+            <p>
+              {isUk
+                ? 'Залиште оцінку після спільного тренування за трьома критеріями.'
+                : 'Leave feedback after a paired session across three criteria.'}
+            </p>
           </div>
         </div>
 
         <div className="app-panel app-panel--white">
           <div className="field">
-            <label htmlFor="rating-partner">Партнер</label>
+            <label htmlFor="rating-partner">{isUk ? 'Партнер' : 'Partner'}</label>
             <select id="rating-partner" value={pair} onChange={(e) => setPair(e.target.value)}>
               {MY_PAIRS.map((m) => (
                 <option key={m.id} value={m.id}>
-                  {m.partnerName}
+                  {isUk ? m.partnerName : m.partnerNameEn}
                 </option>
               ))}
             </select>
           </div>
 
           <div className="stack-4">
-            {LABELS.map((label, i) => (
+            {labels.map((label, i) => (
               <div
                 key={label}
                 style={{
@@ -60,7 +76,7 @@ export default function RatingForm() {
                       type="button"
                       className={`app-choice mono ${scores[i] >= n ? 'is-selected' : ''}`}
                       style={{ minWidth: 44, padding: 0 }}
-                      aria-label={`${label}: ${n} з 5`}
+                      aria-label={isUk ? `${label}: ${n} з 5` : `${label}: ${n} of 5`}
                       onClick={() =>
                         setScores((s) => s.map((v, idx) => (idx === i ? n : v)))
                       }
@@ -74,15 +90,17 @@ export default function RatingForm() {
           </div>
 
           <div className="field">
-            <label htmlFor="rating-comment">Коментар</label>
+            <label htmlFor="rating-comment">{isUk ? 'Коментар' : 'Comment'}</label>
             <textarea
               id="rating-comment"
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
-              placeholder={`Що сподобалось у роботі з ${
-                partner ? partner.partnerName.split(' ')[0] : 'партнером'
-              }?`}
+              placeholder={
+                isUk
+                  ? `Що сподобалось у роботі з ${partnerFirst}?`
+                  : `How was your session with ${partnerFirst}?`
+              }
             />
           </div>
 
@@ -92,7 +110,14 @@ export default function RatingForm() {
             style={{ width: '100%' }}
             onClick={submit}
           >
-            {saved ? 'Оцінку збережено' : 'Надіслати оцінку'}
+            {saved ? <IconCheck size={16} /> : <IconStar size={16} />}
+            {saved
+              ? isUk
+                ? 'Оцінку збережено'
+                : 'Rating saved'
+              : isUk
+              ? 'Надіслати оцінку'
+              : 'Submit rating'}
           </button>
         </div>
       </div>

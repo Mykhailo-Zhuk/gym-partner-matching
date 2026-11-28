@@ -1,7 +1,18 @@
-import Link from 'next/link';
-import { GYMS, GOAL_LABEL, LEVEL_LABEL, PARTNERS } from '../lib/mock';
+'use client';
 
-const GYM_NAME_BY_ID = Object.fromEntries(GYMS.map((g) => [g.id, g.name]));
+import Link from 'next/link';
+import { useI18n } from '../lib/i18n';
+import {
+  CONVERSATIONS,
+  MY_PAIRS,
+  PARTNERS,
+  REQUESTS_INBOX,
+  SCHEDULE,
+  getGoalLabel,
+  getGymName,
+  getLevelLabel,
+} from '../lib/mock';
+import { IconCheck, IconSearch, IconSend, IconStar } from '../components/Icons';
 
 function initialsOf(name: string): string {
   return name
@@ -13,7 +24,13 @@ function initialsOf(name: string): string {
 }
 
 export default function Home() {
+  const { locale } = useI18n();
+  const isUk = locale === 'uk';
+
   const previewPartners = PARTNERS.slice(0, 9);
+  const pairedIds = new Set(MY_PAIRS.map((m) => m.partnerId));
+  const conv1 = CONVERSATIONS[0];
+  const conv2 = CONVERSATIONS[1];
 
   return (
     <>
@@ -23,17 +40,24 @@ export default function Home() {
           <div className="wrap">
             <div className="hero-text grid hero__grid">
               <div className="span-3">
-                <h1 id="hero-h">Пошук партнера у спортзал</h1>
+                <h1 id="hero-h">
+                  {isUk ? 'Пошук партнера у спортзал' : 'Find your gym training partner'}
+                </h1>
                 <p className="hero__lead">
-                  Підбір напарника для тренувань за ціллю, рівнем і розкладом у 2 клубах SportLife
-                  у Києві. 12 активних профілів у каталозі.
+                  {isUk
+                    ? 'Підбір напарника для тренувань за ціллю, рівнем і розкладом у 2 клубах SportLife у Києві. 12 активних профілів у каталозі.'
+                    : 'Match with a workout partner by goal, level, and schedule across 2 SportLife clubs in Kyiv. 12 active profiles in the catalog.'}
                 </p>
               </div>
 
               <div
                 className="ly-collage span-6 start-4"
                 role="img"
-                aria-label="Колаж карток підбору напарників, розкладу спільних тренувань і фотографій тренажерного залу GymBrosUK"
+                aria-label={
+                  isUk
+                    ? 'Колаж карток підбору напарників, розкладу спільних тренувань і фотографій тренажерного залу GymBrosUK'
+                    : 'Collage of GymBrosUK partner matching cards, shared workout schedule, and gym photography'
+                }
               >
                 {/* Set 1: Deadlift photograph + live match list + goal filter card */}
                 <div className="ly-collage__set is-on">
@@ -47,46 +71,33 @@ export default function Home() {
                       alt=""
                       fetchPriority="high"
                       data-source="stand-in"
-                      data-subject="Станова тяга зі штангою у спортзалі"
+                      data-subject="Barbell deadlift in the gym"
                       style={{ objectPosition: '50% 55%' }}
                     />
                   </div>
                   <div className="ly-piece pc-list" style={{ left: '4%', top: '6%', width: '50%' }}>
-                    <h4>Підбір у Києві</h4>
-                    <div className="it is-match">
-                      <b>Дмитро Савченко</b>
-                      <span>4.3</span>
-                      <small>Сила · SportLife Поділ</small>
-                    </div>
-                    <div className="it">
-                      <b>Олексій Коваль</b>
-                      <span>3.6</span>
-                      <small>Набір маси · після 18:00</small>
-                    </div>
-                    <div className="it">
-                      <b>Марія Шевченко</b>
-                      <span>5.0</span>
-                      <small>Схуднення · ранок 07:00</small>
-                    </div>
-                    <div className="it">
-                      <b>Артем Бондар</b>
-                      <span>4.2</span>
-                      <small>Сила · після 17:00</small>
-                    </div>
-                    <div className="it">
-                      <b>Сергій Мельник</b>
-                      <span>4.9</span>
-                      <small>Набір маси · після 18:00</small>
-                    </div>
+                    <h4>{isUk ? 'Підбір у Києві' : 'Matches in Kyiv'}</h4>
+                    {[PARTNERS[1], PARTNERS[0], PARTNERS[2], PARTNERS[3], PARTNERS[4]].map((p, i) => (
+                      <div className={`it ${i === 0 ? 'is-match' : ''}`} key={p.id}>
+                        <b>{isUk ? p.name : p.nameEn}</b>
+                        <span>{p.ratingAverage?.toFixed(1) ?? '—'}</span>
+                        <small>
+                          {getGoalLabel(p.goal, locale)} ·{' '}
+                          {i === 0 ? getGymName(p.gymId, locale) : isUk ? p.schedule : p.scheduleEn}
+                        </small>
+                      </div>
+                    ))}
                   </div>
                   <div className="ly-piece pc-filter" style={{ left: '51%', top: '10%', width: '45%' }}>
-                    <span className="lbl">Фільтр пари · Київ</span>
+                    <span className="lbl">
+                      {isUk ? 'Фільтр пари · Київ' : 'Partner filter · Kyiv'}
+                    </span>
                     <div className="field-row">
-                      <span>Ціль: Сила</span>
+                      <span>{isUk ? 'Ціль: Сила' : 'Goal: Strength'}</span>
                       <i>18:00+</i>
                     </div>
                     <div className="row">
-                      <span>Тільки SportLife Поділ</span>
+                      <span>{isUk ? 'Тільки SportLife Поділ' : 'SportLife Podil only'}</span>
                       <span className="tg" />
                     </div>
                   </div>
@@ -108,26 +119,36 @@ export default function Home() {
                       loading="eager"
                       decoding="async"
                       data-source="stand-in"
-                      data-subject="Гантель у руці під час силового тренування"
+                      data-subject="Dumbbell grip during strength training"
                       style={{ objectPosition: '32% 62%' }}
                     />
                     <div>
-                      <strong>Спільна пара на вівторок і четвер</strong>
-                      <small>SportLife Поділ · вечір 19:00</small>
+                      <strong>
+                        {isUk
+                          ? 'Спільна пара на вівторок і четвер'
+                          : 'Paired sessions Tue & Thu'}
+                      </strong>
+                      <small>
+                        {isUk ? 'SportLife Поділ · вечір 19:00' : 'SportLife Podil · evening 19:00'}
+                      </small>
                     </div>
                   </div>
                   <div
                     className="ly-piece pc-chat-dark"
                     style={{ left: '54%', top: '38%', width: '42%', height: '58%' }}
                   >
-                    <strong>Чат · Дмитро</strong>
-                    <div className="msg">Встигаєш о 19:00 на жим?</div>
-                    <div className="msg msg--me">Так, буду біля стійки о 18:55.</div>
+                    <strong>{isUk ? 'Чат · Дмитро' : 'Chat · Dmytro'}</strong>
+                    <div className="msg">
+                      {isUk ? conv1.messages[0].body : conv1.messages[0].bodyEn}
+                    </div>
+                    <div className="msg msg--me">
+                      {isUk ? conv1.messages[2].body : conv1.messages[2].bodyEn}
+                    </div>
                   </div>
                   <div className="ly-piece pc-metric" style={{ left: '42%', top: '10%', width: '42%' }}>
-                    <span>Тоннаж тижня</span>
-                    <strong>12 450 кг</strong>
-                    <span>6 тижнів поспіль у парі</span>
+                    <span>{isUk ? 'Тоннаж тижня' : 'Weekly tonnage'}</span>
+                    <strong>{isUk ? '12 450 кг' : '12,450 kg'}</strong>
+                    <span>{isUk ? '6 тижнів поспіль у парі' : '6 weeks streak paired'}</span>
                   </div>
                 </div>
 
@@ -144,39 +165,36 @@ export default function Home() {
                       loading="eager"
                       decoding="async"
                       data-source="stand-in"
-                      data-subject="Олімпійська штанга на гумовому помості"
+                      data-subject="Olympic barbell on rubber platform"
                       style={{ objectPosition: '50% 50%' }}
                     />
                   </div>
                   <div className="ly-piece pc-metric" style={{ left: '6%', top: '58%', width: '44%' }}>
-                    <span>Активні пари</span>
-                    <strong>3 партнери</strong>
-                    <span>Поділ та Либідська</span>
+                    <span>{isUk ? 'Активні пари' : 'Active pairs'}</span>
+                    <strong>{isUk ? '3 партнери' : '3 partners'}</strong>
+                    <span>{isUk ? 'Поділ та Либідська' : 'Podil & Lybidska'}</span>
                   </div>
                   <div
                     className="ly-piece pc-sched"
                     style={{ left: '54%', top: '48%', width: '42%', height: '48%' }}
                   >
-                    <b>Розклад тижня</b>
-                    <div className="ln">
-                      <span>Дмитро · Понеділок</span>
-                      <em>19:00</em>
-                    </div>
-                    <div className="ln">
-                      <span>Сергій · Середа</span>
-                      <em>18:00</em>
-                    </div>
-                    <div className="ln">
-                      <span>Іван · Субота</span>
-                      <em>10:00</em>
-                    </div>
+                    <b>{isUk ? 'Розклад тижня' : 'Weekly schedule'}</b>
+                    {SCHEDULE.map((s) => (
+                      <div className="ln" key={s.id}>
+                        <span>
+                          {(isUk ? s.partnerName : s.partnerNameEn).split(' ')[0]} ·{' '}
+                          {isUk ? s.day : s.dayEn}
+                        </span>
+                        <em>{s.time}</em>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
 
               <div className="span-3 start-10 hero__cta">
-                <Link className="btn btn--primary" href="/onboarding">
-                  Почати онбординг
+                <Link className="btn btn--primary" href="/register">
+                  {isUk ? 'Зареєструватися' : 'Create account'}
                 </Link>
               </div>
             </div>
@@ -188,16 +206,21 @@ export default function Home() {
           <div className="wrap">
             <div className="grid">
               <div className="span-5">
-                <h2 id="app-h">Каталог партнерів і діалог пари в одному вікні</h2>
+                <h2 id="app-h">
+                  {isUk
+                    ? 'Каталог партнерів і діалог пари в одному вікні'
+                    : 'Partner catalog & pair chat in one window'}
+                </h2>
               </div>
               <div className="span-6 start-7 stack-4">
                 <p>
-                  Порівнюйте кандидатів за ціллю, досвідом і клубом, відкривайте діалог з обраним
-                  напарником та узгоджуйте програму на тиждень.
+                  {isUk
+                    ? 'Порівнюйте кандидатів за ціллю, досвідом і клубом, відкривайте діалог з обраним напарником та узгоджуйте програму на тиждень.'
+                    : 'Compare candidates by goal, level, and gym, open direct chat with your active partner, and coordinate your weekly sessions.'}
                 </p>
                 <p>
                   <Link className="link" href="/matches">
-                    Відкрити каталог партнерів
+                    {isUk ? 'Відкрити каталог партнерів' : 'Open partner catalog'}
                   </Link>
                 </p>
               </div>
@@ -206,16 +229,20 @@ export default function Home() {
             <div
               className="ui app fill"
               role="img"
-              aria-label="Інтерфейс GymBrosUK: список партнерів за ціллю та активний чат із Дмитром Савченком про тренування о 19:00"
+              aria-label={
+                isUk
+                  ? 'Інтерфейс GymBrosUK: список партнерів за ціллю та активний чат із Дмитром Савченком'
+                  : 'GymBrosUK interface: partner catalog with status badges and active chat with Dmytro Savchenko'
+              }
               data-ui-pause-host=""
             >
               <div className="app__pane app__pane--list">
                 <div
                   className="ui ui-panel ui-win"
                   data-ui="window"
-                  data-open="Вільний"
-                  data-work="Запит"
-                  data-done="У парі"
+                  data-open={isUk ? 'Вільний' : 'Available'}
+                  data-work={isUk ? 'Запит' : 'Requested'}
+                  data-done={isUk ? 'У парі' : 'Paired'}
                 >
                   <div className="ui-win__bar">
                     <span className="ui-dots" aria-hidden="true">
@@ -224,74 +251,85 @@ export default function Home() {
                       <i />
                     </span>
                     <span className="ui-win__crumb">
-                      GymBrosUK <i>/</i> <b>Партнери</b>
+                      GymBrosUK <i>/</i> <b>{isUk ? 'Партнери' : 'Partners'}</b>
                     </span>
                     <span className="ui-spacer" />
                     <span className="ui-win__search" aria-hidden="true">
-                      <svg className="ui-icon" viewBox="0 0 16 16">
-                        <circle cx="7" cy="7" r="4.5" />
-                        <path d="m10.5 10.5 3 3" />
-                      </svg>
-                      <span className="ui-win__ph">Пошук</span>
+                      <IconSearch size={14} className="ui-icon" />
+                      <span className="ui-win__ph">{isUk ? 'Пошук' : 'Search'}</span>
                       <span className="ui-kbd">/</span>
                     </span>
                   </div>
                   <div className="ui-win__body">
                     <nav className="ui-win__side" aria-hidden="true">
                       <span className="ui-win__nav is-on">
-                        Усі<em>12</em>
+                        {isUk ? 'Усі' : 'All'}
+                        <em>12</em>
                       </span>
                       <span className="ui-win__nav">
-                        Запити<em>3</em>
+                        {isUk ? 'Запити' : 'Requests'}
+                        <em>3</em>
                       </span>
                       <span className="ui-win__nav">
-                        Пари<em>3</em>
+                        {isUk ? 'Пари' : 'Pairs'}
+                        <em>3</em>
                       </span>
-                      <span className="ui-win__nav">Чат</span>
-                      <span className="ui-win__label">Клуби</span>
+                      <span className="ui-win__nav">{isUk ? 'Чат' : 'Chat'}</span>
+                      <span className="ui-win__label">{isUk ? 'Клуби' : 'Gyms'}</span>
                       <span className="ui-win__nav">
-                        <span className="ui-win__hash">#</span>Поділ
+                        <span className="ui-win__hash">#</span>
+                        {isUk ? 'Поділ' : 'Podil'}
                       </span>
                       <span className="ui-win__nav">
-                        <span className="ui-win__hash">#</span>Либідська
+                        <span className="ui-win__hash">#</span>
+                        {isUk ? 'Либідська' : 'Lybidska'}
                       </span>
                     </nav>
                     <div className="ui-win__main">
                       <div className="ui-win__cols" aria-hidden="true">
-                        <span>Партнер</span>
-                        <span>Ціль і зал</span>
-                        <span>Статус</span>
-                        <span>Рейтинг</span>
+                        <span>{isUk ? 'Партнер' : 'Partner'}</span>
+                        <span>{isUk ? 'Ціль і зал' : 'Goal & gym'}</span>
+                        <span>{isUk ? 'Статус' : 'Status'}</span>
+                        <span>{isUk ? 'Рейтинг' : 'Rating'}</span>
                       </div>
                       <ul className="ui-win__rows">
                         {previewPartners.map((p, idx) => {
                           const tone = String((idx % 5) + 1);
-                          const statusClass =
-                            idx === 1 || idx === 4 || idx === 6
-                              ? 'ui-win__st is-done'
-                              : idx === 0
-                              ? 'ui-win__st is-you'
-                              : 'ui-win__st';
-                          const statusText =
-                            idx === 1 || idx === 4 || idx === 6
+                          const isPaired = pairedIds.has(p.id);
+                          const isRequested = p.id === 'p1';
+                          const statusClass = isPaired
+                            ? 'ui-win__st is-done'
+                            : isRequested
+                            ? 'ui-win__st is-you'
+                            : 'ui-win__st';
+                          const statusText = isPaired
+                            ? isUk
                               ? 'У парі'
-                              : idx === 0
+                              : 'Paired'
+                            : isRequested
+                            ? isUk
                               ? 'Запит'
-                              : 'Вільний';
+                              : 'Requested'
+                            : isUk
+                            ? 'Вільний'
+                            : 'Available';
+                          const displayName = isUk ? p.name : p.nameEn;
                           return (
                             <li className="ui-win__row" data-row="" key={p.id}>
                               <span className="ui-avatar" data-tone={tone}>
-                                {initialsOf(p.name)}
+                                {initialsOf(displayName)}
                               </span>
-                              <span className="ui-win__who">{p.name}</span>
+                              <span className="ui-win__who">{displayName}</span>
                               <span className="ui-win__sub">
-                                {GOAL_LABEL[p.goal]} · {LEVEL_LABEL[p.level]} ·{' '}
-                                {GYM_NAME_BY_ID[p.gymId]}
+                                {getGoalLabel(p.goal, locale)} · {getLevelLabel(p.level, locale)} ·{' '}
+                                {getGymName(p.gymId, locale)}
                               </span>
                               <span className={statusClass} data-st="">
                                 {statusText}
                               </span>
-                              <span className="ui-win__age">{p.ratingAverage ?? '—'}</span>
+                              <span className="ui-win__age">
+                                <IconStar size={11} /> {p.ratingAverage ?? '—'}
+                              </span>
                             </li>
                           );
                         })}
@@ -305,22 +343,28 @@ export default function Home() {
                 <div className="ui ui-panel ui-chat" data-ui="chat">
                   <div className="ui-head">
                     <span className="ui-avatar" data-tone="3" aria-hidden="true">
-                      ДС
+                      {initialsOf(isUk ? conv1.partnerName : conv1.partnerNameEn)}
                     </span>
-                    <div className="ui-title">Дмитро Савченко</div>
-                    <span className="ui-chat__online">SportLife Поділ</span>
+                    <div className="ui-title">{isUk ? conv1.partnerName : conv1.partnerNameEn}</div>
+                    <span className="ui-chat__online">
+                      {isUk
+                        ? `Активна пара · ${getGymName(conv1.gymId, locale)}`
+                        : `Active pair · ${getGymName(conv1.gymId, locale)}`}
+                    </span>
                     <span className="ui-spacer" />
                   </div>
                   <div className="ui-chat__body">
-                    <div className="ui-chat__day">Сьогодні, 12:10</div>
+                    <div className="ui-chat__day">
+                      {isUk ? 'Сьогодні, 12:10' : 'Today, 12:10'}
+                    </div>
                     <div className="ui-msg ui-msg--me" data-chat-q="">
                       <span className="ui-msg__text">
-                        Привіт, встигаєш сьогодні на силову о 19:00?
+                        {isUk ? conv1.messages[0].body : conv1.messages[0].bodyEn}
                       </span>
                     </div>
                     <div className="ui-msg ui-msg--bot" data-chat-a="">
                       <span className="ui-avatar ui-msg__av" data-tone="3" aria-hidden="true">
-                        ДС
+                        {initialsOf(isUk ? conv1.partnerName : conv1.partnerNameEn)}
                       </span>
                       <span className="ui-msg__col">
                         <span className="ui-chat__typing" aria-hidden="true">
@@ -329,44 +373,38 @@ export default function Home() {
                           <i />
                         </span>
                         <span className="ui-chat__answer">
-                          Так, якраз закінчую роботу. Зробимо <b>жим 5×5 та плечі</b> у залі на
-                          Подолі.
+                          {isUk ? conv1.messages[1].body : conv1.messages[1].bodyEn}
                         </span>
                         <span className="ui-chat__srcs">
-                          <span className="ui-chat__src">SportLife Поділ</span>
-                          <span className="ui-chat__src">Понеділок · 19:00</span>
+                          <span className="ui-chat__src">{getGymName(conv1.gymId, locale)}</span>
+                          <span className="ui-chat__src">
+                            {isUk ? 'Понеділок · 19:00' : 'Monday · 19:00'}
+                          </span>
                         </span>
                       </span>
                     </div>
                     <div className="ui-msg ui-msg--me">
                       <span className="ui-msg__text">
-                        Домовились, я буду біля стійки жиму о 18:55.
+                        {isUk ? conv1.messages[2].body : conv1.messages[2].bodyEn}
                       </span>
                     </div>
                     <div className="ui-msg ui-msg--bot">
                       <span className="ui-avatar ui-msg__av" data-tone="3" aria-hidden="true">
-                        ДС
+                        {initialsOf(isUk ? conv1.partnerName : conv1.partnerNameEn)}
                       </span>
                       <span className="ui-msg__col">
                         <span className="ui-chat__answer">
-                          Записав у розклад пари. Після підходів внесемо тоннаж у спільний дашборд.
+                          {isUk ? conv1.messages[3].body : conv1.messages[3].bodyEn}
                         </span>
                       </span>
                     </div>
                   </div>
                   <div className="ui-chat__input">
-                    <span className="ui-chat__ph">Напишіть напарнику</span>
+                    <span className="ui-chat__ph">
+                      {isUk ? 'Напишіть повідомлення…' : 'Write a message…'}
+                    </span>
                     <span className="ui-chat__send" aria-hidden="true">
-                      <svg viewBox="0 0 16 16" width="14" height="14">
-                        <path
-                          d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <IconSend size={14} />
                     </span>
                   </div>
                 </div>
@@ -381,19 +419,26 @@ export default function Home() {
             <div className="group">
               <div className="section-head">
                 <h2 id="features-h">
-                  Чотири інструменти для пари.{' '}
-                  <span className="muted">Пошук, запити, чат і спільний тоннаж.</span>
+                  {isUk ? 'Чотири інструменти для пари. ' : 'Four tools for your training pair. '}
+                  <span className="muted">
+                    {isUk
+                      ? 'Пошук, запити, чат і спільний тоннаж.'
+                      : 'Search, requests, chat, and shared tonnage.'}
+                  </span>
                 </h2>
               </div>
               <div className="grid">
                 <article className="card card--row card--open span-6">
-                  <h3>Фільтруйте партнерів за ціллю</h3>
+                  <h3>
+                    {isUk ? 'Фільтруйте партнерів за ціллю' : 'Filter partners by goal'}
+                  </h3>
                   <p>
-                    Оберіть набір маси, силу чи схуднення, рівень досвіду та свій клуб SportLife у
-                    Києві.
+                    {isUk
+                      ? 'Оберіть набір маси, силу чи схуднення, рівень досвіду та свій клуб SportLife у Києві.'
+                      : 'Choose muscle gain, strength, or fat loss, experience level, and your SportLife club in Kyiv.'}
                   </p>
                   <Link className="link card__link" href="/matches">
-                    Перейти до каталогу
+                    {isUk ? 'Перейти до каталогу' : 'Open catalog'}
                   </Link>
                   <div
                     className="panel"
@@ -414,56 +459,50 @@ export default function Home() {
                       >
                         <div className="ui ui-panel ui-checks" data-ui="checklist">
                           <div className="ui-checks__head">
-                            <div className="ui-title">Критерії підбору</div>
+                            <div className="ui-title">
+                              {isUk ? 'Критерії підбору' : 'Matching filters'}
+                            </div>
                             <span className="ui-spacer" />
                             <div className="ui-meta" data-checks-count="">
-                              4 з 5
+                              {isUk ? '4 з 5' : '4 of 5'}
                             </div>
                           </div>
                           <div className="ui-checks__bar">
                             <i data-checks-bar="" style={{ ['--k' as string]: '0.8' }} />
                           </div>
                           <ul className="ui-checks__list">
-                            <li className="ui-check is-done">
-                              <span className="ui-check__box">
-                                <svg viewBox="0 0 16 16">
-                                  <path d="m4.5 8.2 2.3 2.3 4.7-5" />
-                                </svg>
-                              </span>
-                              <span className="ui-check__label">Ціль: Сила (базова програма)</span>
-                            </li>
-                            <li className="ui-check is-done">
-                              <span className="ui-check__box">
-                                <svg viewBox="0 0 16 16">
-                                  <path d="m4.5 8.2 2.3 2.3 4.7-5" />
-                                </svg>
-                              </span>
-                              <span className="ui-check__label">Рівень: Середній</span>
-                            </li>
-                            <li className="ui-check is-done">
-                              <span className="ui-check__box">
-                                <svg viewBox="0 0 16 16">
-                                  <path d="m4.5 8.2 2.3 2.3 4.7-5" />
-                                </svg>
-                              </span>
-                              <span className="ui-check__label">Клуб: SportLife Поділ</span>
-                            </li>
-                            <li className="ui-check is-done">
-                              <span className="ui-check__box">
-                                <svg viewBox="0 0 16 16">
-                                  <path d="m4.5 8.2 2.3 2.3 4.7-5" />
-                                </svg>
-                              </span>
-                              <span className="ui-check__label">Графік: вечір після 18:00</span>
-                            </li>
-                            <li className="ui-check">
-                              <span className="ui-check__box">
-                                <svg viewBox="0 0 16 16">
-                                  <path d="m4.5 8.2 2.3 2.3 4.7-5" />
-                                </svg>
-                              </span>
-                              <span className="ui-check__label">Надіслати запрошення в пару</span>
-                            </li>
+                            {[
+                              {
+                                done: true,
+                                label: isUk ? 'Ціль: Сила' : 'Goal: Strength',
+                              },
+                              {
+                                done: true,
+                                label: isUk ? 'Рівень: Середній' : 'Level: Intermediate',
+                              },
+                              {
+                                done: true,
+                                label: isUk ? 'Зал: SportLife Поділ' : 'Gym: SportLife Podil',
+                              },
+                              {
+                                done: true,
+                                label: isUk ? 'Графік: вечір після 18:00' : 'Schedule: evening after 18:00',
+                              },
+                              {
+                                done: false,
+                                label: isUk ? 'Запросити в пару' : 'Invite to pair',
+                              },
+                            ].map((item) => (
+                              <li
+                                className={`ui-check ${item.done ? 'is-done' : ''}`}
+                                key={item.label}
+                              >
+                                <span className="ui-check__box">
+                                  <IconCheck size={12} />
+                                </span>
+                                <span className="ui-check__label">{item.label}</span>
+                              </li>
+                            ))}
                           </ul>
                         </div>
                       </div>
@@ -472,13 +511,16 @@ export default function Home() {
                 </article>
 
                 <article className="card card--row card--open span-6">
-                  <h3>Підтверджуйте вхідні запити</h3>
+                  <h3>
+                    {isUk ? 'Підтверджуйте вхідні запити' : 'Confirm incoming requests'}
+                  </h3>
                   <p>
-                    Переглядайте рівень, ціль і клуб кожного кандидата перед тим як підтвердити
-                    спільну пару.
+                    {isUk
+                      ? 'Переглядайте рівень, ціль і клуб кожного кандидата перед тим як підтвердити спільну пару.'
+                      : 'Review each candidate’s level, goal, and gym before accepting a training pair.'}
                   </p>
                   <Link className="link card__link" href="/requests">
-                    Відкрити запити
+                    {isUk ? 'Відкрити запити' : 'Open requests'}
                   </Link>
                   <div
                     className="panel"
@@ -498,46 +540,35 @@ export default function Home() {
                       >
                         <div className="ui ui-notify" data-ui="notify">
                           <ul className="ui-notify__list" data-notify-list="">
-                            <li className="ui-note">
-                              <span className="ui-avatar ui-note__av" data-tone="1" aria-hidden="true">
-                                БМ
-                              </span>
-                              <span className="ui-note__text">
-                                <span className="ui-note__title">
-                                  Богдан Мороз<time>2 год</time>
-                                </span>
-                                <span className="ui-note__body">
-                                  Просунутий · Схуднення · SportLife Поділ
-                                </span>
-                              </span>
-                              <span className="ui-btn ui-btn--sm ui-note__btn">Прийняти</span>
-                            </li>
-                            <li className="ui-note">
-                              <span className="ui-avatar ui-note__av" data-tone="4" aria-hidden="true">
-                                ІВ
-                              </span>
-                              <span className="ui-note__text">
-                                <span className="ui-note__title">
-                                  Ірина Вознюк<time>5 год</time>
-                                </span>
-                                <span className="ui-note__body">
-                                  Середній · Підтримка · SportLife Либідська
-                                </span>
-                              </span>
-                            </li>
-                            <li className="ui-note">
-                              <span className="ui-avatar ui-note__av" data-tone="2" aria-hidden="true">
-                                ВР
-                              </span>
-                              <span className="ui-note__text">
-                                <span className="ui-note__title">
-                                  Владислав Руденко<time>вчора</time>
-                                </span>
-                                <span className="ui-note__body">
-                                  Початківець · Набір маси · SportLife Поділ
-                                </span>
-                              </span>
-                            </li>
+                            {REQUESTS_INBOX.map((r, i) => {
+                              const name = isUk ? r.fromName : r.fromNameEn;
+                              return (
+                                <li className="ui-note" key={r.id}>
+                                  <span
+                                    className="ui-avatar ui-note__av"
+                                    data-tone={i === 0 ? '1' : i === 1 ? '4' : '2'}
+                                    aria-hidden="true"
+                                  >
+                                    {initialsOf(name)}
+                                  </span>
+                                  <span className="ui-note__text">
+                                    <span className="ui-note__title">
+                                      {name}
+                                      <time>{isUk ? r.at : r.atEn}</time>
+                                    </span>
+                                    <span className="ui-note__body">
+                                      {getLevelLabel(r.level, locale)} · {getGoalLabel(r.goal, locale)} ·{' '}
+                                      {isUk ? r.gymName : r.gymNameEn}
+                                    </span>
+                                  </span>
+                                  {i === 0 ? (
+                                    <span className="ui-btn ui-btn--sm ui-note__btn">
+                                      {isUk ? 'Прийняти' : 'Accept'}
+                                    </span>
+                                  ) : null}
+                                </li>
+                              );
+                            })}
                           </ul>
                         </div>
                       </div>
@@ -549,13 +580,16 @@ export default function Home() {
 
             <div className="grid">
               <article className="card card--row card--open span-6">
-                <h3>Узгоджуйте час у чаті пари</h3>
+                <h3>
+                  {isUk ? 'Узгоджуйте час у чаті пари' : 'Coordinate sessions in pair chat'}
+                </h3>
                 <p>
-                  Плануйте день, робочі ваги та страхування в окремій бесіді без сторонніх
-                  месенджерів.
+                  {isUk
+                    ? 'Плануйте день, робочі ваги та страхування в окремій бесіді без сторонніх месенджерів.'
+                    : 'Plan training days, working weights, and spotting in a dedicated chat without external messengers.'}
                 </p>
                 <Link className="link card__link" href="/chat">
-                  Перейти до чату
+                  {isUk ? 'Перейти до чату' : 'Open chat'}
                 </Link>
                 <div
                   className="panel"
@@ -576,43 +610,44 @@ export default function Home() {
                       <div className="ui ui-panel ui-chat" data-ui="chat">
                         <div className="ui-head">
                           <span className="ui-avatar" data-tone="5" aria-hidden="true">
-                            СМ
+                            {initialsOf(isUk ? conv2.partnerName : conv2.partnerNameEn)}
                           </span>
-                          <div className="ui-title">Сергій Мельник</div>
-                          <span className="ui-chat__online">Активна пара</span>
+                          <div className="ui-title">
+                            {isUk ? conv2.partnerName : conv2.partnerNameEn}
+                          </div>
+                          <span className="ui-chat__online">
+                            {isUk
+                              ? `Активна пара · ${getGymName(conv2.gymId, locale)}`
+                              : `Active pair · ${getGymName(conv2.gymId, locale)}`}
+                          </span>
                           <span className="ui-spacer" />
                         </div>
                         <div className="ui-chat__body">
-                          <div className="ui-chat__day">Середа · 18:00</div>
+                          <div className="ui-chat__day">
+                            {isUk ? 'Середа · 18:00' : 'Wednesday · 18:00'}
+                          </div>
                           <div className="ui-msg ui-msg--me" data-chat-q="">
                             <span className="ui-msg__text">
-                              Сергію, підтверджуємо завтра на 18:00 у Подолі?
+                              {isUk ? conv2.messages[0].body : conv2.messages[0].bodyEn}
                             </span>
                           </div>
                           <div className="ui-msg ui-msg--bot" data-chat-a="">
                             <span className="ui-avatar ui-msg__av" data-tone="5" aria-hidden="true">
-                              СМ
+                              {initialsOf(isUk ? conv2.partnerName : conv2.partnerNameEn)}
                             </span>
                             <span className="ui-msg__col">
                               <span className="ui-chat__answer">
-                                Запиши мене на завтра. Почнемо зі <b>спини 4×8 по 90 кг</b>.
+                                {isUk ? conv2.messages[1].body : conv2.messages[1].bodyEn}
                               </span>
                             </span>
                           </div>
                         </div>
                         <div className="ui-chat__input">
-                          <span className="ui-chat__ph">Напишіть повідомлення</span>
+                          <span className="ui-chat__ph">
+                            {isUk ? 'Напишіть повідомлення…' : 'Write a message…'}
+                          </span>
                           <span className="ui-chat__send" aria-hidden="true">
-                            <svg viewBox="0 0 16 16" width="14" height="14">
-                              <path
-                                d="M8 13V3.5M3.8 7.5 8 3.3l4.2 4.2"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.7"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
+                            <IconSend size={14} />
                           </span>
                         </div>
                       </div>
@@ -622,13 +657,14 @@ export default function Home() {
               </article>
 
               <article className="card card--row card--open span-6">
-                <h3>Відстежуйте тоннаж і серії</h3>
+                <h3>{isUk ? 'Відстежуйте тоннаж і серії' : 'Track tonnage and streaks'}</h3>
                 <p>
-                  Спільний дашборд зберігає підходи, сумарну вагу тижня, серію тижнів поспіль і
-                  відкриті бейджі.
+                  {isUk
+                    ? 'Спільний дашборд зберігає підходи, сумарну вагу тижня, серію тижнів поспіль і відкриті бейджі.'
+                    : 'The shared dashboard tracks sets, weekly total weight, consecutive weeks, and earned badges.'}
                 </p>
                 <Link className="link card__link" href="/dashboard">
-                  Відкрити дашборд
+                  {isUk ? 'Відкрити дашборд' : 'Open dashboard'}
                 </Link>
                 <div
                   className="panel"
@@ -652,19 +688,27 @@ export default function Home() {
                         data-ui-opts='{"fill":true}'
                         data-from="10.6"
                         data-to="12.5"
-                        data-suffix=" т"
+                        data-suffix={isUk ? ' т' : ' t'}
                       >
                         <div className="ui-stat__head">
                           <div className="ui-stat__top">
-                            <span className="ui-stat__label">Загальний тоннаж пари</span>
-                            <span className="ui-stat__range">6 тижнів поспіль</span>
+                            <span className="ui-stat__label">
+                              {isUk ? 'Загальний тоннаж' : 'Total tonnage'}
+                            </span>
+                            <span className="ui-stat__range">
+                              {isUk ? '6 тижнів поспіль' : '6 weeks streak'}
+                            </span>
                           </div>
                           <div className="ui-stat__line">
                             <span className="ui-stat__num" data-stat-num="">
-                              12.5 т
+                              {isUk ? '12.5 т' : '12.5 t'}
                             </span>
-                            <span className="ui-chip ui-chip--plain ui-stat__delta">4 сесії</span>
-                            <span className="ui-stat__sub">3 спільні з партнером</span>
+                            <span className="ui-chip ui-chip--plain ui-stat__delta">
+                              {isUk ? '4 сесії' : '4 sessions'}
+                            </span>
+                            <span className="ui-stat__sub">
+                              {isUk ? '3 спільні з партнером' : '3 with partner'}
+                            </span>
                           </div>
                         </div>
                         <div className="ui-stat__chart">
@@ -697,9 +741,9 @@ export default function Home() {
                             </g>
                           </svg>
                           <div className="ui-stat__axis" aria-hidden="true">
-                            <span>Пн · 2500 кг</span>
-                            <span>Ср · 2880 кг</span>
-                            <span>Сб · 3000 кг</span>
+                            <span>{isUk ? 'Пн · 2500 кг' : 'Mon · 2500 kg'}</span>
+                            <span>{isUk ? 'Ср · 2880 кг' : 'Wed · 2880 kg'}</span>
+                            <span>{isUk ? 'Сб · 3000 кг' : 'Sat · 3000 kg'}</span>
                           </div>
                         </div>
                       </div>
@@ -715,10 +759,15 @@ export default function Home() {
         <section className="section" id="gyms" aria-labelledby="gyms-h">
           <div className="wrap">
             <div className="section-head">
-              <h2 id="gyms-h">Від анкети до першої пари за 3 кроки</h2>
+              <h2 id="gyms-h">
+                {isUk
+                  ? 'Від реєстрації до першої пари за 3 кроки'
+                  : 'From registration to your first pair in 3 steps'}
+              </h2>
               <p>
-                Заповніть ціль, рівень і зручний зал — система одразу сформує список сумісних
-                кандидатів у Києві.
+                {isUk
+                  ? 'Створіть акаунт, заповніть ціль, рівень і зручний зал — система одразу сформує список сумісних кандидатів у Києві.'
+                  : 'Create an account, pick your goal, level, and club — and immediately see compatible partners in Kyiv.'}
               </p>
             </div>
 
@@ -726,24 +775,42 @@ export default function Home() {
               <div className="span-5 stack-5">
                 <ul className="rows">
                   <li>
-                    <span className="rows__name">1. Оберіть ціль і рівень</span>
-                    <span className="rows__value">5 цілей</span>
-                    <p>Набір маси, сила, схуднення чи витривалість — від початківця до просунутого.</p>
+                    <span className="rows__name">
+                      {isUk ? '1. Реєстрація та ціль' : '1. Sign up & pick your goal'}
+                    </span>
+                    <span className="rows__value">{isUk ? '5 цілей' : '5 goals'}</span>
+                    <p>
+                      {isUk
+                        ? 'Набір маси, сила, схуднення чи витривалість — від початківця до просунутого.'
+                        : 'Muscle gain, strength, fat loss, or endurance — from beginner to advanced.'}
+                    </p>
                   </li>
                   <li>
-                    <span className="rows__name">2. Вкажіть клуб і розклад</span>
-                    <span className="rows__value">2 клуби</span>
-                    <p>SportLife Поділ або Либідська та часове вікно вранці, в обід чи ввечері.</p>
+                    <span className="rows__name">
+                      {isUk ? '2. Вкажіть клуб і розклад' : '2. Choose your gym & schedule'}
+                    </span>
+                    <span className="rows__value">{isUk ? '2 клуби' : '2 clubs'}</span>
+                    <p>
+                      {isUk
+                        ? 'SportLife Поділ або Либідська та часове вікно вранці, в обід чи ввечері.'
+                        : 'SportLife Podil or Lybidska with morning, midday, or evening slots.'}
+                    </p>
                   </li>
                   <li>
-                    <span className="rows__name">3. Запросіть у пару</span>
-                    <span className="rows__value">12 профілів</span>
-                    <p>Надішліть запит напарнику, узгодьте програму в чаті та фіксуйте тоннаж.</p>
+                    <span className="rows__name">
+                      {isUk ? '3. Запросіть у пару' : '3. Invite to pair'}
+                    </span>
+                    <span className="rows__value">{isUk ? '12 профілів' : '12 profiles'}</span>
+                    <p>
+                      {isUk
+                        ? 'Надішліть запит напарнику, узгодьте програму в чаті та фіксуйте тоннаж.'
+                        : 'Send a pair request, align on your workout plan in chat, and log tonnage.'}
+                    </p>
                   </li>
                 </ul>
                 <p>
-                  <Link className="link" href="/onboarding">
-                    Пройти анкету онбордингу
+                  <Link className="link" href="/register">
+                    {isUk ? 'Створити акаунт' : 'Create an account'}
                   </Link>
                 </p>
               </div>
@@ -756,29 +823,37 @@ export default function Home() {
                   sizes="(max-width: 1023px) 100vw, 50vw"
                   width={1280}
                   height={962}
-                  alt="Тренувальна зала з кардіотренажерами та функціональною зоною"
+                  alt={
+                    isUk
+                      ? 'Тренувальна зала з кардіотренажерами та функціональною зоною'
+                      : 'Gym floor with cardio machines and functional training area'
+                  }
                   loading="lazy"
                   decoding="async"
                   data-source="stand-in"
-                  data-subject="Загальна тренувальна зона фітнес-клубу"
+                  data-subject="General fitness club training floor"
                 />
               </div>
             </div>
 
             <div className="gyms-marquee">
-              <p className="t-label">Клуби, цілі та часові слоти GymBrosUK</p>
+              <p className="t-label">
+                {isUk
+                  ? 'Клуби, цілі та часові слоти GymBrosUK'
+                  : 'GymBrosUK clubs, goals, and time slots'}
+              </p>
               <div data-moment="marquee-row" data-moment-opts='{"speed": 34}'>
                 <ul className="mo-mq__track">
-                  <li>SportLife Поділ</li>
-                  <li>SportLife Либідська</li>
-                  <li>Київ</li>
-                  <li>Набір маси</li>
-                  <li>Сила 5×5</li>
-                  <li>Схуднення</li>
-                  <li>Витривалість</li>
-                  <li>Загальна підтримка</li>
-                  <li>Ранок 07:00</li>
-                  <li>Вечір після 18:00</li>
+                  <li>{isUk ? 'SportLife Поділ' : 'SportLife Podil'}</li>
+                  <li>{isUk ? 'SportLife Либідська' : 'SportLife Lybidska'}</li>
+                  <li>{isUk ? 'Київ' : 'Kyiv'}</li>
+                  <li>{isUk ? 'Набір маси' : 'Muscle gain'}</li>
+                  <li>{isUk ? 'Сила 5×5' : 'Strength 5x5'}</li>
+                  <li>{isUk ? 'Схуднення' : 'Fat loss'}</li>
+                  <li>{isUk ? 'Витривалість' : 'Endurance'}</li>
+                  <li>{isUk ? 'Загальна підтримка' : 'General fitness'}</li>
+                  <li>{isUk ? 'Ранок 07:00' : 'Morning 07:00'}</li>
+                  <li>{isUk ? 'Вечір після 18:00' : 'Evening after 18:00'}</li>
                 </ul>
               </div>
             </div>
@@ -791,11 +866,19 @@ export default function Home() {
         <div className="wrap">
           <div className="closing__cta close--type">
             <div className="section-head">
-              <h2 id="close-h">Знайдіть напарника на наступне тренування</h2>
-              <p>Чотири кроки анкети та 12 профілів у клубах SportLife у Києві.</p>
+              <h2 id="close-h">
+                {isUk
+                  ? 'Знайдіть напарника на наступне тренування'
+                  : 'Find a partner for your next workout'}
+              </h2>
+              <p>
+                {isUk
+                  ? 'Швидка реєстрація, анкета з 4 кроків та 12 профілів у клубах SportLife у Києві.'
+                  : 'Quick registration, 4-step onboarding, and 12 profiles across SportLife clubs in Kyiv.'}
+              </p>
             </div>
-            <Link className="btn btn--primary btn--xl btn--wide" href="/onboarding">
-              Почати онбординг
+            <Link className="btn btn--primary btn--xl btn--wide" href="/register">
+              {isUk ? 'Зареєструватися' : 'Create account'}
               <svg className="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
                 <path className="m-arrow__stem" d="M1 6h8" />
                 <path className="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
@@ -813,66 +896,71 @@ export default function Home() {
                   GymBrosUK
                 </a>
                 <p className="footer__lede">
-                  Пошук партнера для тренувань у спортзалі за ціллю, рівнем і графіком.
+                  {isUk
+                    ? 'Пошук партнера для тренувань у спортзалі за ціллю, рівнем і графіком.'
+                    : 'Gym partner matching by training goal, experience level, and schedule.'}
                 </p>
               </div>
 
               <div className="span-2 footer__col">
-                <h3>Підбір</h3>
+                <h3>{isUk ? 'Підбір' : 'Matching'}</h3>
                 <ul>
                   <li>
-                    <Link href="/onboarding">Онбординг</Link>
+                    <Link href="/onboarding">{isUk ? 'Онбординг' : 'Onboarding'}</Link>
                   </li>
                   <li>
-                    <Link href="/matches">Партнери</Link>
+                    <Link href="/matches">{isUk ? 'Партнери' : 'Partners'}</Link>
                   </li>
                   <li>
-                    <Link href="/requests">Запити</Link>
+                    <Link href="/requests">{isUk ? 'Запити' : 'Requests'}</Link>
                   </li>
                 </ul>
               </div>
 
               <div className="span-2 footer__col">
-                <h3>Спільні сесії</h3>
+                <h3>{isUk ? 'Спільні сесії' : 'Sessions'}</h3>
                 <ul>
                   <li>
-                    <Link href="/pairs">Мої пари</Link>
+                    <Link href="/pairs">{isUk ? 'Мої пари' : 'My pairs'}</Link>
                   </li>
                   <li>
-                    <Link href="/chat">Чат</Link>
+                    <Link href="/chat">{isUk ? 'Чат' : 'Chat'}</Link>
                   </li>
                   <li>
-                    <Link href="/schedule">Розклад</Link>
+                    <Link href="/schedule">{isUk ? 'Розклад' : 'Schedule'}</Link>
                   </li>
                 </ul>
               </div>
 
               <div className="span-2 footer__col">
-                <h3>Прогрес</h3>
+                <h3>{isUk ? 'Прогрес' : 'Progress'}</h3>
                 <ul>
                   <li>
-                    <Link href="/dashboard">Дашборд</Link>
+                    <Link href="/dashboard">{isUk ? 'Дашборд' : 'Dashboard'}</Link>
                   </li>
                   <li>
-                    <Link href="/workouts/new">Тренування</Link>
+                    <Link href="/workouts/new">{isUk ? 'Тренування' : 'Log workout'}</Link>
                   </li>
                   <li>
-                    <Link href="/goals/new">Спільна мета</Link>
+                    <Link href="/goals/new">{isUk ? 'Спільна мета' : 'Shared goal'}</Link>
                   </li>
                 </ul>
               </div>
 
               <div className="span-2 footer__col">
-                <h3>Акаунт</h3>
+                <h3>{isUk ? 'Акаунт' : 'Account'}</h3>
                 <ul>
                   <li>
-                    <Link href="/login">Увійти</Link>
+                    <Link href="/register">{isUk ? 'Реєстрація' : 'Sign up'}</Link>
                   </li>
                   <li>
-                    <Link href="/profile">Профіль</Link>
+                    <Link href="/login">{isUk ? 'Увійти' : 'Log in'}</Link>
                   </li>
                   <li>
-                    <Link href="/rating">Оцінити пару</Link>
+                    <Link href="/profile">{isUk ? 'Профіль' : 'Profile'}</Link>
+                  </li>
+                  <li>
+                    <Link href="/rating">{isUk ? 'Оцінити пару' : 'Rate partner'}</Link>
                   </li>
                 </ul>
               </div>

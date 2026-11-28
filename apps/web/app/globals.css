@@ -457,3 +457,61 @@
 .app-btn-danger:hover {
   background: #741710;
 }
+
+/* Consistent icon alignment across inner workspace pages */
+.app-meta-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.btn {
+  gap: var(--s-2);
+}
+.app-badge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.app-badge-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background: var(--p-surface);
+  border: 1px solid var(--line);
+  color: var(--p-accent);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+.app-achievement.is-locked .app-badge-icon {
+  color: var(--muted);
+}
+.app-input-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.app-input-icon svg {
+  position: absolute;
+  left: 12px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.app-input-icon input {
+  padding-left: 36px;
+}
+.app-filters--4 {
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)) auto;
+}
+@media (max-width: 1023px) {
+  .app-filters--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .app-filters--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

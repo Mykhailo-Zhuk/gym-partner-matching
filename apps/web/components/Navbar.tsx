@@ -2,23 +2,27 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-const NAV_ITEMS = [
-  { href: '/matches', label: 'Партнери' },
-  { href: '/pairs', label: 'Пари' },
-  { href: '/chat', label: 'Чат' },
-  { href: '/dashboard', label: 'Дашборд' },
-];
+import { useI18n } from '../lib/i18n';
+import { IconChevronDown, IconGlobe, IconMenu, IconStar } from './Icons';
 
 export default function Navbar() {
   const path = usePathname() ?? '/';
   const isHome = path === '/';
+  const { locale, setLocale } = useI18n();
+  const isUk = locale === 'uk';
+
+  const navItems = [
+    { href: '/matches', label: isUk ? 'Партнери' : 'Partners' },
+    { href: '/pairs', label: isUk ? 'Пари' : 'Pairs' },
+    { href: '/chat', label: isUk ? 'Чат' : 'Chat' },
+    { href: '/dashboard', label: isUk ? 'Дашборд' : 'Dashboard' },
+  ];
 
   return (
     <header className="nav">
       <div className="wrap nav__bar">
         <a className="skip-link" href="#top">
-          Перейти до змісту
+          {isUk ? 'Перейти до змісту' : 'Skip to content'}
         </a>
         {isHome ? (
           <a className="nav__logo" href="#top">
@@ -36,51 +40,42 @@ export default function Navbar() {
           </Link>
         )}
 
-        <nav className="nav__links" aria-label="Основна навігація">
+        <nav className="nav__links" aria-label={isUk ? 'Основна навігація' : 'Primary navigation'}>
           <div className="nav__item">
             <a className="nav__link" href={isHome ? '#features' : '/#features'}>
-              Можливості{' '}
-              <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
-                <path
-                  d="M3 4.5l3 3 3-3"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              {isUk ? 'Можливості' : 'Features'}{' '}
+              <IconChevronDown className="chev" />
             </a>
             <div className="nav__menu">
               <div className="wrap grid">
                 <div className="menu-col span-3">
-                  <p className="t-label">Підбір партнера</p>
+                  <p className="t-label">{isUk ? 'Підбір партнера' : 'Partner matching'}</p>
                   <Link href="/matches">
-                    Каталог партнерів
-                    <span>Фільтри за ціллю, рівнем і залом</span>
+                    {isUk ? 'Каталог партнерів' : 'Partner catalog'}
+                    <span>{isUk ? 'Фільтри за ціллю, рівнем і залом' : 'Filter by goal, level, and gym'}</span>
                   </Link>
                   <Link href="/requests">
-                    Вхідні запити
-                    <span>Підтвердження запрошень у пару</span>
+                    {isUk ? 'Вхідні запити' : 'Incoming requests'}
+                    <span>{isUk ? 'Підтвердження запрошень у пару' : 'Accept or decline pair invites'}</span>
                   </Link>
                   <Link href="/onboarding">
-                    Анкета старту
-                    <span>4 кроки для точного збігу</span>
+                    {isUk ? 'Анкета старту' : 'Onboarding'}
+                    <span>{isUk ? '4 кроки для точного збігу' : '4 steps for an accurate match'}</span>
                   </Link>
                 </div>
                 <div className="menu-col span-3">
-                  <p className="t-label">Спільні тренування</p>
+                  <p className="t-label">{isUk ? 'Спільні тренування' : 'Paired training'}</p>
                   <Link href="/pairs">
-                    Мої пари
-                    <span>Активні напарники та розклад</span>
+                    {isUk ? 'Мої пари' : 'My pairs'}
+                    <span>{isUk ? 'Активні напарники та розклад' : 'Active partners and schedule'}</span>
                   </Link>
                   <Link href="/schedule">
-                    Розклад сесій
-                    <span>Спільні дні та час у залі</span>
+                    {isUk ? 'Розклад сесій' : 'Session schedule'}
+                    <span>{isUk ? 'Спільні дні та час у залі' : 'Shared training days and times'}</span>
                   </Link>
                   <Link href="/profile">
-                    Мій профіль
-                    <span>Налаштування цілі та клубу</span>
+                    {isUk ? 'Мій профіль' : 'My profile'}
+                    <span>{isUk ? 'Налаштування цілі та клубу' : 'Goal and club preferences'}</span>
                   </Link>
                 </div>
                 <Link className="menu-card span-3 start-10" href="/matches">
@@ -89,29 +84,31 @@ export default function Navbar() {
                       <div className="at-corner" style={{ ['--ax' as string]: '20px', ['--ay' as string]: '20px' }}>
                         <div className="menu-mini" aria-hidden="true">
                           <div className="menu-mini__head">
-                            <span>Дмитро Савченко</span>
-                            <span className="menu-mini__tag">4.3</span>
+                            <span>{isUk ? 'Дмитро Савченко' : 'Dmytro Savchenko'}</span>
+                            <span className="menu-mini__tag">
+                              <IconStar size={11} /> 4.3
+                            </span>
                           </div>
                           <div className="menu-mini__row">
-                            <span>Ціль</span>
-                            <span>Сила · Середній</span>
+                            <span>{isUk ? 'Ціль' : 'Goal'}</span>
+                            <span>{isUk ? 'Сила · Середній' : 'Strength · Intermediate'}</span>
                           </div>
                           <div className="menu-mini__row">
-                            <span>Клуб</span>
-                            <span>SportLife Поділ</span>
+                            <span>{isUk ? 'Клуб' : 'Club'}</span>
+                            <span>{isUk ? 'SportLife Поділ' : 'SportLife Podil'}</span>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <span className="t-card">12 профілів у Києві</span>
-                  <span className="t-small muted">SportLife Поділ та Либідська</span>
+                  <span className="t-card">{isUk ? '12 профілів у Києві' : '12 profiles in Kyiv'}</span>
+                  <span className="t-small muted">{isUk ? 'SportLife Поділ та Либідська' : 'SportLife Podil & Lybidska'}</span>
                 </Link>
               </div>
             </div>
           </div>
 
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const active = !isHome && path.startsWith(item.href);
             return (
               <div className="nav__item" key={item.href}>
@@ -128,11 +125,30 @@ export default function Navbar() {
         </nav>
 
         <div className="nav__actions">
+          <div className="lang-switch" role="group" aria-label={isUk ? 'Мова інтерфейсу' : 'Interface language'}>
+            <IconGlobe size={14} className="lang-switch__icon" />
+            <button
+              type="button"
+              className={`lang-switch__btn ${locale === 'en' ? 'is-on' : ''}`}
+              onClick={() => setLocale('en')}
+              aria-pressed={locale === 'en'}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              className={`lang-switch__btn ${locale === 'uk' ? 'is-on' : ''}`}
+              onClick={() => setLocale('uk')}
+              aria-pressed={locale === 'uk'}
+            >
+              UK
+            </button>
+          </div>
           <Link className="nav__link" href="/login">
-            Увійти
+            {isUk ? 'Увійти' : 'Log in'}
           </Link>
-          <Link className="btn btn--primary" href="/onboarding">
-            Почати онбординг
+          <Link className="btn btn--primary" href="/register">
+            {isUk ? 'Реєстрація' : 'Sign up'}
           </Link>
         </div>
 
@@ -140,16 +156,9 @@ export default function Navbar() {
           className="nav__toggle"
           type="button"
           aria-expanded="false"
-          aria-label="Меню"
+          aria-label={isUk ? 'Меню' : 'Menu'}
         >
-          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path
-              d="M2 5h14M2 13h14"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
+          <IconMenu size={18} />
         </button>
       </div>
     </header>
